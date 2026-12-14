@@ -20,7 +20,8 @@ html,body{margin:0;height:100%;background:radial-gradient(circle at 30% 20%,#4a3
   box-shadow:0 0 0 3px #5b3f2a,6px 8px 0 -1px #e6d8b8,7px 9px 0 0 #5b3f2a,0 14px 30px rgba(0,0,0,.55);overflow:hidden}
 .book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:18px;
   background:repeating-linear-gradient(180deg,transparent 0 22px,rgba(0,0,0,.06) 22px 24px),linear-gradient(90deg,rgba(0,0,0,.18),transparent);pointer-events:none}
-.page{flex:1;overflow-y:auto;padding:18px 18px 18px 38px;position:relative;
+.stage{flex:1;position:relative;min-height:0}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;padding:18px 18px 18px 38px;
   background-image:linear-gradient(90deg,transparent 30px,rgba(168,64,46,.35) 30px,rgba(168,64,46,.35) 31.5px,transparent 31.5px),
   repeating-linear-gradient(180deg,transparent 0 31px,var(--line) 31px 32px);background-attachment:local}
 h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:normal}
@@ -76,6 +77,29 @@ h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:normal}
 .hint{text-align:center;font-size:12px;color:var(--ink2);margin-top:12px}
 .ckir{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.55;text-align:center;color:var(--ink);margin:6px 0 8px}
 .dark .ckir{color:#f5ecd7}
+.book #bg{position:absolute;inset:0;background:#000;display:none;pointer-events:none;z-index:0;overflow:hidden}
+.book.todayv #bg{display:block}
+.book.todayv .page{background:transparent;background-image:none}
+#bg img{position:absolute;left:50%;transform:translateX(-50%)}
+.b-allah{top:1.5%;width:min(36%,170px)}
+.b-muh{top:44%;width:min(38%,180px)}
+.b-heart{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(42%,200px);aspect-ratio:180/248}
+.b-heart img{position:absolute;left:0;top:0;width:100%;transform:none!important}
+.b-heart img.red{opacity:0;transition:opacity 1.4s ease,filter 1.4s ease}
+.b-heart.full img.red{filter:drop-shadow(0 0 14px rgba(255,40,30,.75));animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.04)}24%{transform:scale(1)}36%{transform:scale(1.03)}}
+.todayv .head .date{color:#f5ecd7}.todayv .head .sub{color:#a8957a}
+.todayv .tspace{height:min(31vw,150px)}
+.todayv .item{background:rgba(0,0,0,.3);border-bottom:1px solid rgba(255,255,255,.08);border-radius:4px;margin-bottom:3px;padding:8px 6px;text-shadow:0 1px 3px #000,0 0 6px #000}
+.todayv .bspace{height:52vh}
+.todayv .item:active{background:rgba(176,138,62,.18)}
+.todayv .num{color:#b08a3e}.todayv .it .t{color:#f0e6d0}.todayv .it .c{color:#b8a68a}
+.todayv .done .t{color:#9d8f78}
+.todayv .bar{background:rgba(255,255,255,.14)}
+.todayv .done .bar i{background:#c8372d}
+.todayv .stamp{border-color:#d9453a;color:#d9453a}
+.todayv .summary{color:#cdbb9a;text-shadow:0 1px 3px #000}
+.todayv .btn{color:#e9dcc0;border-color:#6b5843}
 .tapzone{flex:1;min-height:40px}
 /* history */
 .hrow{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid rgba(107,88,67,.2);font-size:14px}
@@ -96,7 +120,11 @@ h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:normal}
 </head>
 <body>
 <div class="book">
-  <div class="page" id="page"></div>
+  <div class="stage">
+    <div id="bg"><img class="b-allah" src="img/allah.png" alt=""><img class="b-muh" src="img/muhammad.png" alt="">
+      <div class="b-heart"><img src="img/heart.png" alt=""><img id="hred" class="red" src="img/heart_red.png" alt=""></div></div>
+    <div class="page" id="page"></div>
+  </div>
   <div class="tabs" id="tabs">
     <button data-v="today" class="on">Bugun</button>
     <button data-v="noriya">Noriya</button>
@@ -154,7 +182,7 @@ function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function renderToday(){
   const t=today();const list=dailyList();
   let done=list.filter(z=>(t[z.id]||0)>=z.target).length;
-  let h=`<div class="head"><div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div><div class="date">${nice(key())}</div><div class="sub">Kunlik zikrlar</div></div>`;
+  let h=`<div class="tspace"></div><div class="head" style="margin:0 0 10px"><div class="date">${nice(key())}</div><div class="sub">Kunlik zikrlar</div></div>`;
   list.forEach((z,i)=>{const c=t[z.id]||0, ok=c>=z.target;
     let extra="";
     if(z.id==="fatiha") extra=` · ${Math.min(S.fatiha.done.length,FATIHA_DAYS)}/${FATIHA_DAYS} kun`;
@@ -162,7 +190,10 @@ function renderToday(){
       <div class="c">${c} / ${z.target}${extra}</div><div class="bar"><i style="width:${Math.min(100,c/z.target*100)}%"></i></div></div><div class="stamp">✓</div></div>`});
   if(fatihaFinished()&&!(t.fatiha>0)) h+=`<div class="summary">Fotiha surasi 33 kuni tugallangan ✓ <br><button class="btn" id="fre" style="margin-top:8px">Fotihani qaytadan boshlash</button></div>`;
   h+=`<div class="summary">${done===list.length?"Bugungi zikrlar to'liq bajarildi. Alhamdulillah!":"Bajarildi: "+done+" / "+list.length}</div>`;
+  h+=`<div class="bspace"></div>`;
   page.innerHTML=h;
+  const hr=document.getElementById("hred");hr.style.opacity=(done/list.length).toFixed(3);
+  hr.parentNode.classList.toggle("full",done===list.length);
   page.querySelectorAll(".item").forEach(el=>el.onclick=()=>openCounter(el.dataset.id));
   const fre=document.getElementById("fre");
   if(fre) fre.onclick=()=>{if(confirmLite("Fotiha 33 kunini qaytadan boshlaysizmi?")){S.fatiha={done:[],cycle:(S.fatiha.cycle||1)+1};save();renderToday()}};
@@ -211,7 +242,7 @@ function getCount(){return cur.id==="noriya"?S.noriya.total:(today()[cur.id]||0)
 function setCount(v){if(cur.id==="noriya")S.noriya.total=v;else today()[cur.id]=v;save()}
 function renderCounter(){
   const R=48.5, C=2*Math.PI*R;
-  page.classList.add("dark");page.scrollTop=0;
+  page.classList.add("dark");page.scrollTop=0;document.querySelector(".book").classList.remove("todayv");
   page.innerHTML=`<div id="counter" style="display:flex">
     <div class="ctop"><button class="back" id="bk">← Orqaga</button></div>
     <div class="head" style="margin:0"><div class="date" style="font-size:19px">${esc(cur.name)}</div>${cur.id==="fatiha"?`<div class="sub">${Math.min(S.fatiha.done.length,FATIHA_DAYS)} / ${FATIHA_DAYS} kun</div>`:""}</div>
@@ -324,6 +355,7 @@ function finished(){
 }
 function render(){
   page.classList.remove("dark");
+  document.querySelector(".book").classList.toggle("todayv",view==="today");
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
   page.scrollTop=0;
   if(view==="today")renderToday();else if(view==="noriya")renderNoriya();else if(view==="history")renderHistory();
