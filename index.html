@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3b2a1e">
+<title>Zikr</title>
+<style>
+:root{
+  --desk:#3b2a1e; --desk2:#2a1d14;
+  --paper:#f5ecd7; --paper2:#ece0c4; --line:#d9c9a6;
+  --ink:#2f2418; --ink2:#6b5843; --red:#a8402e; --green:#3d6b3a; --gold:#b08a3e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:radial-gradient(circle at 30% 20%,#4a3626,var(--desk2));color:var(--ink);
+  font-family:"Courier New",Courier,monospace;overflow:hidden;user-select:none;-webkit-user-select:none}
+.book{position:absolute;inset:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom)) 10px;
+  display:flex;flex-direction:column;border-radius:6px 10px 10px 6px;
+  background:linear-gradient(90deg,#d8c7a3 0,var(--paper) 18px,var(--paper) 100%);
+  box-shadow:0 0 0 3px #5b3f2a,6px 8px 0 -1px #e6d8b8,7px 9px 0 0 #5b3f2a,0 14px 30px rgba(0,0,0,.55);overflow:hidden}
+.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:18px;
+  background:repeating-linear-gradient(180deg,transparent 0 22px,rgba(0,0,0,.06) 22px 24px),linear-gradient(90deg,rgba(0,0,0,.18),transparent);pointer-events:none}
+.stage{flex:1;position:relative;min-height:0}
+.page{position:absolute;inset:0;z-index:1;overflow-y:auto;padding:18px 18px 18px 38px;
+  background-image:linear-gradient(90deg,transparent 30px,rgba(168,64,46,.35) 30px,rgba(168,64,46,.35) 31.5px,transparent 31.5px),
+  repeating-linear-gradient(180deg,transparent 0 31px,var(--line) 31px 32px);background-attachment:local}
+h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:normal}
+.head{text-align:center;margin:4px 0 14px}
+.head .date{font-family:Georgia,serif;font-style:italic;font-size:22px;color:var(--ink)}
+.head .sub{font-size:12px;color:var(--ink2);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.head .bism{font-family:"Noto Naskh Arabic","Amiri",serif;font-size:22px;color:var(--gold);direction:rtl;margin-bottom:4px}
+.sect{font-family:Georgia,serif;font-style:italic;color:var(--red);font-size:15px;margin:18px 0 6px;border-bottom:1px dashed var(--ink2);padding-bottom:3px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid rgba(107,88,67,.25);cursor:pointer}
+.item:active{background:rgba(176,138,62,.12)}
+.num{font-family:Georgia,serif;font-size:18px;color:var(--ink2);width:22px;text-align:center}
+.it{flex:1;min-width:0}
+.it .t{font-size:14px;line-height:1.35;color:var(--ink)}
+.it .c{font-size:12px;color:var(--ink2);margin-top:3px}
+.bar{height:4px;background:rgba(107,88,67,.18);border-radius:2px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0}
+.stamp{width:34px;height:34px;border-radius:50%;border:2px solid var(--green);color:var(--green);display:flex;align-items:center;justify-content:center;
+  font-family:Georgia,serif;font-size:18px;transform:rotate(-12deg);opacity:0}
+.done .stamp{opacity:1}
+.done .t{color:var(--ink2)}
+.done .bar i{background:var(--green)}
+.summary{text-align:center;font-family:Georgia,serif;font-style:italic;color:var(--ink2);margin:14px 0 4px;font-size:14px}
+.tabs{display:flex;border-top:2px solid #5b3f2a;background:var(--paper2)}
+.tabs button{flex:1;border:0;background:none;padding:12px 4px calc(12px + env(safe-area-inset-bottom)*0);font-family:Georgia,serif;font-size:15px;color:var(--ink2)}
+.tabs button.on{color:var(--red);font-style:italic;background:var(--paper)}
+/* counter */
+#counter{display:none;flex-direction:column;min-height:100%}
+.ring{flex-shrink:0}
+.artog{display:block;margin:0 auto 4px;border:0;background:none;color:#b08a3e;font-family:Georgia,serif;font-style:italic;font-size:14px;text-decoration:underline}
+.ctop{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.back{border:0;background:none;font-family:Georgia,serif;font-size:16px;color:var(--red);padding:6px 0}
+.ctext{font-size:15px;line-height:1.5;text-align:center;color:var(--ink);margin:4px 0}
+.carab{font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;text-align:center;font-size:20px;line-height:1.9;color:var(--ink);margin:6px 0}
+.ring{position:relative;width:min(74vw,300px);aspect-ratio:1;margin:10px auto 4px;border-radius:50%;overflow:hidden;
+  background:#000;box-shadow:0 0 0 2px #6b5326,0 0 0 6px #000,0 0 0 7px #3a2c14,0 0 30px rgba(255,120,20,var(--glow,0))}
+.ring canvas{position:absolute;inset:0;width:100%;height:100%}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg);pointer-events:none}
+.ring:active{transform:scale(.98)}
+.count{text-align:center;margin:8px 0 2px}
+.count b{font-family:Georgia,serif;font-weight:normal;font-size:54px;line-height:1;color:var(--ink)}
+.count span{font-size:18px;color:var(--ink2);margin-left:6px}
+/* qora fon - sanash ekrani */
+.page.dark{background:#000;background-image:none}
+.dark .back{color:#d9a441}
+.dark .head .date{color:#f5ecd7}.dark .head .sub{color:#a8957a}
+.dark .carab,.dark .ctext{color:#e9dcc0}
+.dark .count b{color:#f5ecd7}.dark .count span{color:#b08a3e}
+.dark .btn{color:#e9dcc0;border-color:#6b5843}.dark .btn.red{color:#e0745a;border-color:#a8402e}
+.dark .hint{color:#7d6c56}
+.cbtns{display:flex;justify-content:center;gap:12px;margin-top:10px}
+.btn{border:1.5px solid var(--ink2);background:transparent;border-radius:4px;padding:8px 14px;font-family:"Courier New",monospace;font-size:14px;color:var(--ink)}
+.btn.red{border-color:var(--red);color:var(--red)}
+.hint{text-align:center;font-size:12px;color:var(--ink2);margin-top:12px}
+.ckir{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.55;text-align:center;color:var(--ink);margin:6px 0 8px}
+.dark .ckir{color:#f5ecd7}
+.book #bg{position:absolute;inset:0;background:#000;display:none;pointer-events:none;z-index:0;overflow:hidden}
+.book.todayv #bg{display:block}
+.book.todayv .page{background:transparent;background-image:none}
+#bg img{position:absolute;left:50%;transform:translateX(-50%)}
+.b-allah{top:1.5%;width:min(36%,170px)}
+.b-muh{top:44%;width:min(38%,180px)}
+.b-heart{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(42%,200px);aspect-ratio:180/248}
+.b-heart img{position:absolute;left:0;top:0;width:100%;transform:none!important}
+.b-heart img.red{opacity:0;transition:opacity 1.4s ease,filter 1.4s ease}
+.b-heart.full img.red{filter:drop-shadow(0 0 14px rgba(255,40,30,.75));animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.04)}24%{transform:scale(1)}36%{transform:scale(1.03)}}
+.todayv .head .date{color:#f5ecd7}.todayv .head .sub{color:#a8957a}
+.todayv .it .t{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:17px;line-height:1.3}
+.todayv .head .date{font-size:28px}
+.todayv .tspace{height:min(31vw,150px)}
+.todayv .item{background:rgba(0,0,0,.3);border-bottom:1px solid rgba(255,255,255,.08);border-radius:4px;margin-bottom:3px;padding:8px 6px;text-shadow:0 1px 3px #000,0 0 6px #000}
+.todayv .bspace{height:52vh}
+.todayv .item:active{background:rgba(176,138,62,.18)}
+.todayv .num{color:#b08a3e}.todayv .it .t{color:#f0e6d0}.todayv .it .c{color:#b8a68a}
+.todayv .done .t{color:#9d8f78}
+.todayv .bar{background:rgba(255,255,255,.14)}
+.todayv .done .bar i{background:#c8372d}
+.todayv .stamp{border-color:#d9453a;color:#d9453a}
+.todayv .summary{color:#cdbb9a;text-shadow:0 1px 3px #000}
+.todayv .btn{color:#e9dcc0;border-color:#6b5843}
+.tapzone{flex:1;min-height:40px}
+/* history */
+.hrow{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid rgba(107,88,67,.2);font-size:14px}
+.hrow .d{font-family:Georgia,serif;font-style:italic}
+.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:4px;border:1px solid var(--ink2)}
+.dots i.f{background:var(--green);border-color:var(--green)}
+.dots i.p{background:linear-gradient(90deg,var(--gold) 50%,transparent 50%)}
+.stat{display:flex;gap:10px;margin:8px 0 4px}
+.stat div{flex:1;text-align:center;border:1px dashed var(--ink2);padding:8px 4px;border-radius:4px}
+.stat b{display:block;font-family:Georgia,serif;font-weight:normal;font-size:24px;color:var(--red)}
+.stat span{font-size:11px;color:var(--ink2)}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(20,12,6,.6);display:none;align-items:center;justify-content:center;z-index:9}
+#modal .card{background:var(--paper);width:84%;max-width:360px;padding:26px 20px;border-radius:6px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);border:3px double var(--gold)}
+#modal h2{color:var(--green);margin:0 0 8px;font-size:28px;font-style:italic}
+#modal p{font-size:14px;line-height:1.5;margin:0 0 16px}
+</style>
+</head>
+<body>
+<div class="book">
+  <div class="stage">
+    <div id="bg"><img class="b-allah" src="img/allah.png" alt=""><img class="b-muh" src="img/muhammad.png" alt="">
+      <div class="b-heart"><img src="img/heart.png" alt=""><img id="hred" class="red" src="img/heart_red.png" alt=""></div></div>
+    <div class="page" id="page"></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-v="today" class="on">Bugun</button>
+    <button data-v="noriya">Noriya</button>
+    <button data-v="history">Tarix</button>
+  </div>
+</div>
+<div id="modal"><div class="card"><h2 id="mt"></h2><p id="mp"></p><button class="btn" id="mok">Yaxshi</button></div></div>
+
+<script>
+const FATIHA_AR = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ (١) الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ (٢) الرَّحْمَٰنِ الرَّحِيمِ (٣) مَالِكِ يَوْمِ الدِّينِ (٤) إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ (٥) اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ (٦) صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ (٧)";
+const NORIYA_AR = "اللَّهُمَّ صَلِّ صَلَاةً كَامِلَةً وَسَلِّمْ سَلَامًا تَامًّا عَلَى سَيِّدِنَا مُحَمَّدٍ الَّذِي تَنْحَلُّ بِهِ الْعُقَدُ، وَتَنْفَرِجُ بِهِ الْكُرَبُ، وَتُقْضَى بِهِ الْحَوَائِجُ، وَتُنَالُ بِهِ الرَّغَائِبُ وَحُسْنُ الْخَوَاتِيمِ، وَيُسْتَسْقَى الْغَمَامُ بِوَجْهِهِ الْكَرِيمِ، وَعَلَى آلِهِ وَصَحْبِهِ فِي كُلِّ لَمْحَةٍ وَنَفَسٍ بِعَدَدِ كُلِّ مَعْلُومٍ لَكَ";
+
+const ZIKR = [
+  {id:"fatiha", name:"Fotiha surasi", text:"Fotiha surasi — 33 kun davomida, har kuni 33 marta", ar:FATIHA_AR, target:33},
+  {id:"tahlil", name:"Laa ilaha illalloh", text:"Laa ilaha illalloh", target:100},
+  {id:"tasbih4", name:"Subhanalloh, Alhamdulillah…", text:"Subhanallohi va Alhamdulillahi va laa ilaha illallohu vallohu akbar, Allohu akbar va lillahil hamd", target:100},
+  {id:"subhan", name:"Subhanallohi va bihamdihi…", text:"Subhanallohi va bihamdihi, subhanallohil A'zim, laa havla va laa quvvata illa billahil 'Aliyyil A'zim", target:100},
+  {id:"istigfor", name:"Astag'firulloh…", text:"Astag'firullohal A'zim, allaziy laa ilaha illa huval Hayyul Qayyum va atubu ilayh", target:100},
+  {id:"salovat", name:"Salovat", text:"Allohumma solli 'alaa sayyidinaa Muhammad", target:1000},
+];
+const NORIYA = {id:"noriya", name:"Solatun Noriya", text:"Allohumma solli solaatan koomilatan va sallim salaaman taamman 'alaa sayyidinaa Muhammadinillaziy tanhallu bihil 'uqadu, va tanfariju bihil kurobu, va tuqzoo bihil havaa'iju, va tunaalu bihir rog'oibu va husnul xavaatiym, va yustasqol g'omaamu bi vajhihil kariym, va 'alaa aalihii va sohbihii fii kulli lamhatin va nafasin bi 'adadi kulli ma'luumin lak.", ar:NORIYA_AR, kir:"Аллоҳумма солли солаатан коомилатан ва саллим саламан таамман ъалаа саййидинаа Муҳаммадиниллазий танҳаллу биҳил ъуқаду, ва танфариджу биҳил куробу, ва туқзоо биҳил ҳаваа'ижу, ва туналу биҳир роғоибу ва ҳуснул хаваатийм, ва юстасқол ғомааму би важҳиҳил карийм, ва ъалаа аалиҳий ва соҳбиҳий фий кулли ламҳатин ва нафасин би ъадади кулли маълумин лак.", target:4444};
+const FATIHA_DAYS = 33;
+
+const OYLAR=["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+const HAFTA=["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"];
+function key(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function nice(k){const [y,m,d]=k.split("-").map(Number);const dt=new Date(y,m-1,d);return d+"-"+OYLAR[m-1]+", "+HAFTA[dt.getDay()]}
+
+let S;
+try{S=JSON.parse(localStorage.getItem("zikr_v1"))}catch(e){}
+S=S||{days:{},fatiha:{done:[],cycle:1},noriya:{total:0,cycles:0}};
+function save(){try{localStorage.setItem("zikr_v1",JSON.stringify(S))}catch(e){}}
+function today(){const k=key();if(!S.days[k])S.days[k]={};return S.days[k]}
+function fatihaFinished(){return S.fatiha.done.length>=FATIHA_DAYS}
+function dailyList(){return ZIKR.filter(z=>z.id!=="fatiha"||!fatihaFinished()||(today().fatiha||0)>0)}
+
+/* --- sound & vibration --- */
+let AC;
+function beep(freq,dur,when=0,vol=.25){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=freq;o.connect(g);g.connect(AC.destination);
+  const t=AC.currentTime+when;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.start(t);o.stop(t+dur+.05)}catch(e){}}
+function vib(ms){try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
+  if(H){H.vibrate({duration:ms});return}}catch(e){} try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function tick(){vib(25)}
+function doneSignal(){vib(600);beep(660,.35,0);beep(880,.35,.38);beep(1046,.6,.76)}
+function bigSignal(){[0,1,2].forEach(i=>{setTimeout(()=>vib(700),i*900);beep(523,.3,i*.9);beep(659,.3,i*.9+.3);beep(784,.5,i*.9+.6,.3)})}
+function modal(t,p){document.getElementById("mt").textContent=t;document.getElementById("mp").textContent=p;document.getElementById("modal").style.display="flex"}
+document.getElementById("mok").onclick=()=>document.getElementById("modal").style.display="none";
+
+/* --- views --- */
+const page=document.getElementById("page");
+let view="today", cur=null;
+function esc(s){return s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+
+function renderToday(){
+  const t=today();const list=dailyList();
+  let done=list.filter(z=>(t[z.id]||0)>=z.target).length;
+  let h=`<div class="tspace"></div><div class="head" style="margin:0 0 10px"><div class="date">${nice(key())}</div><div class="sub">Kunlik zikrlar</div></div>`;
+  list.forEach((z,i)=>{const c=t[z.id]||0, ok=c>=z.target;
+    let extra="";
+    if(z.id==="fatiha") extra=` · ${Math.min(S.fatiha.done.length,FATIHA_DAYS)}/${FATIHA_DAYS} kun`;
+    h+=`<div class="item ${ok?"done":""}" data-id="${z.id}"><div class="num">${i+1}</div><div class="it"><div class="t">${esc(z.name)}</div>
+      <div class="c">${c} / ${z.target}${extra}</div><div class="bar"><i style="width:${Math.min(100,c/z.target*100)}%"></i></div></div><div class="stamp">✓</div></div>`});
+  if(fatihaFinished()&&!(t.fatiha>0)) h+=`<div class="summary">Fotiha surasi 33 kuni tugallangan ✓ <br><button class="btn" id="fre" style="margin-top:8px">Fotihani qaytadan boshlash</button></div>`;
+  h+=`<div class="summary">${done===list.length?"Bugungi zikrlar to'liq bajarildi. Alhamdulillah!":"Bajarildi: "+done+" / "+list.length}</div>`;
+  h+=`<div class="bspace"></div>`;
+  page.innerHTML=h;
+  const hr=document.getElementById("hred");hr.style.opacity=(done/list.length).toFixed(3);
+  hr.parentNode.classList.toggle("full",done===list.length);
+  page.querySelectorAll(".item").forEach(el=>el.onclick=()=>openCounter(el.dataset.id));
+  const fre=document.getElementById("fre");
+  if(fre) fre.onclick=()=>{if(confirmLite("Fotiha 33 kunini qaytadan boshlaysizmi?")){S.fatiha={done:[],cycle:(S.fatiha.cycle||1)+1};save();renderToday()}};
+}
+function confirmLite(msg){return window.confirm(msg)}
+
+function renderNoriya(){
+  const n=S.noriya, pct=Math.min(100,n.total/NORIYA.target*100);
+  page.innerHTML=`<div class="head"><div class="date">Solatun Noriya</div><div class="sub">${NORIYA.target} marta</div></div>
+   <div class="carab">${NORIYA.ar}</div><div class="ckir">${esc(NORIYA.kir)}</div><div class="ctext" style="font-size:13px;color:var(--ink2)">${esc(NORIYA.text)}</div>
+   <div class="stat"><div><b>${n.total}</b><span>o'qildi</span></div><div><b>${Math.max(0,NORIYA.target-n.total)}</b><span>qoldi</span></div><div><b>${n.cycles}</b><span>marta tugatildi</span></div></div>
+   <div class="bar" style="height:8px;margin:10px 0"><i style="width:${pct}%"></i></div>
+   <div style="text-align:center;margin-top:16px"><button class="btn red" id="nor">${n.total>=NORIYA.target?"Yangidan boshlash":"O'qishni davom ettirish"}</button></div>
+   <div class="hint">Hisob kunlar davomida saqlanadi. ${NORIYA.target} ga yetganda ilova ovoz va tebranish bilan "Tugadi" deb xabar beradi.</div>`;
+  document.getElementById("nor").onclick=()=>{
+    if(n.total>=NORIYA.target){n.total=0;save()}
+    openCounter("noriya")};
+}
+
+function renderHistory(){
+  const keys=Object.keys(S.days).sort().reverse();
+  let full=0,streak=0;
+  const isFull=k=>{const d=S.days[k];return ZIKR.filter(z=>z.id!=="fatiha").every(z=>(d[z.id]||0)>=z.target)};
+  keys.forEach(k=>{if(isFull(k))full++});
+  // streak
+  let d=new Date();if(!isFull(key(d)))d.setDate(d.getDate()-1);
+  while(S.days[key(d)]&&isFull(key(d))){streak++;d.setDate(d.getDate()-1)}
+  let total=0;keys.forEach(k=>Object.values(S.days[k]).forEach(v=>total+=v));
+  let h=`<div class="head"><div class="date">Tarix</div><div class="sub">Zikrlar daftari</div></div>
+   <div class="stat"><div><b>${streak}</b><span>ketma-ket kun</span></div><div><b>${full}</b><span>to'liq kun</span></div><div><b>${total}</b><span>jami zikr</span></div></div>
+   <div class="stat"><div><b>${Math.min(S.fatiha.done.length,FATIHA_DAYS)}/${FATIHA_DAYS}</b><span>Fotiha kunlari</span></div><div><b>${S.noriya.total}</b><span>Noriya (${NORIYA.target})</span></div></div>
+   <div class="sect">Kunlar</div>`;
+  if(!keys.length)h+=`<div class="summary">Hali yozuv yo'q</div>`;
+  keys.slice(0,60).forEach(k=>{const day=S.days[k];
+    const dots=ZIKR.map(z=>{const c=day[z.id]||0;return `<i class="${c>=z.target?"f":c>0?"p":""}"></i>`}).join("");
+    h+=`<div class="hrow"><span class="d">${nice(k)}</span><span class="dots">${dots}</span></div>`});
+  h+=`<div class="hint">Doiralar: 1-Fotiha, 2-Tahlil, 3-Tasbeh, 4-Subhanalloh, 5-Istig'for, 6-Salovat</div>`;
+  page.innerHTML=h;
+}
+
+function openCounter(id){
+  cur = id==="noriya"?NORIYA:ZIKR.find(z=>z.id===id);
+  view="counter";renderCounter();
+}
+function getCount(){return cur.id==="noriya"?S.noriya.total:(today()[cur.id]||0)}
+function setCount(v){if(cur.id==="noriya")S.noriya.total=v;else today()[cur.id]=v;save()}
+function renderCounter(){
+  const R=48.5, C=2*Math.PI*R;
+  page.classList.add("dark");page.scrollTop=0;document.querySelector(".book").classList.remove("todayv");
+  page.innerHTML=`<div id="counter" style="display:flex">
+    <div class="ctop"><button class="back" id="bk">← Orqaga</button></div>
+    <div class="head" style="margin:0"><div class="date" style="font-size:19px">${esc(cur.name)}</div>${cur.id==="fatiha"?`<div class="sub">${Math.min(S.fatiha.done.length,FATIHA_DAYS)} / ${FATIHA_DAYS} kun</div>`:""}</div>
+    ${cur.ar?(cur.kir?`<button class="artog" id="artog">Arabchasini ko'rsatish</button>`:"")+`<div class="carab" id="carab" style="font-size:${cur.id==="fatiha"||cur.id==="noriya"?17:19}px;line-height:1.75;${cur.kir?"display:none":""}">${cur.ar}</div>`:""}
+    ${cur.kir?`<div class="ckir" style="font-size:15px;line-height:1.45">${esc(cur.kir)}</div>`:cur.id!=="fatiha"?`<div class="ctext">${esc(cur.text)}</div>`:""}
+    <div class="ring" id="ring"><canvas id="fx"></canvas><svg viewBox="0 0 100 100">
+      <circle id="arc" cx="50" cy="50" r="${R}" fill="none" stroke="#b08a3e" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg></div>
+    <div class="count"><b id="cnt">0</b><span>/ ${cur.target}</span></div>
+    <div class="cbtns"><button class="btn" id="minus">−1</button><button class="btn red" id="rst">Nolga</button></div>
+    <div class="hint">Doirani yoki pastdagi bo'sh joyni bosing</div><div class="tapzone" id="tz"></div></div>`;
+  const upd=()=>{const c=getCount();document.getElementById("cnt").textContent=c;
+    const a=document.getElementById("arc");a.style.strokeDashoffset=C*(1-Math.min(1,c/cur.target));
+    a.style.stroke=c>=cur.target?"#ff9a2e":"#b08a3e"; FX.level=Math.min(1,c/cur.target)};
+  const at=document.getElementById("artog");
+  if(at)at.onclick=()=>{const c=document.getElementById("carab"),h=c.style.display==="none";c.style.display=h?"":"none";
+    at.textContent=h?"Arabchasini yashirish":"Arabchasini ko'rsatish";FX.resize()};
+  FX.start(document.getElementById("fx"),document.getElementById("ring"));
+  upd(); FX.cur=FX.level;
+  const tap=()=>{let c=getCount();
+    if(c>=cur.target){vib(60);return}
+    c++;setCount(c);tick();upd();FX.burst();
+    if(c===cur.target) finished();};
+  document.getElementById("ring").onclick=tap;document.getElementById("tz").onclick=tap;
+  document.getElementById("minus").onclick=()=>{const c=getCount();if(c>0){setCount(c-1);upd()}};
+  document.getElementById("rst").onclick=()=>{if(confirmLite("Hisobni nolga tushirasizmi?")){setCount(0);upd()}};
+  document.getElementById("bk").onclick=()=>{view=cur.id==="noriya"?"noriya":"today";render()};
+}
+
+/* ---- gul cho'p va olov animatsiyasi ---- */
+const FX=(()=>{
+  let cv,ctx,ring,W,H,raf=null,parts=[],smoke=[],t=0;
+  const o={level:0,cur:0,big:0};
+  function sprite(r,g,b){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");
+    const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,`rgba(${r},${g},${b},1)`);gr.addColorStop(.4,`rgba(${r},${g},${b},.55)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
+    x.fillStyle=gr;x.fillRect(0,0,64,64);return c}
+  const SP=[sprite(255,250,220),sprite(255,210,90),sprite(255,140,30),sprite(220,60,15),sprite(120,20,5)];
+  const SM=sprite(170,165,160);
+  function tips(){const f=o.cur, top=H*(.47+f*.1), base=H*.8;
+    return [{bx:W*.47,by:base,x:W*.40,y:top},{bx:W*.53,by:base,x:W*.60,y:top+H*.025}]}
+  function size(){const r=ring.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
+    W=cv.width=Math.round(r.width*d);H=cv.height=Math.round(r.height*d)}
+  function step(){
+    if(!cv||!cv.isConnected){raf=null;return}
+    t++; o.cur+= (o.level-o.cur)*.04;
+    const f=o.cur, T=tips();
+    ring.style.setProperty("--glow",(f*.7).toFixed(2));
+    ctx.globalCompositeOperation="source-over";ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+    // orqa nur
+    if(f>.02){const cx=W*.5,cy=T[0].y-H*.05,rr=W*(.12+.45*f);
+      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,`rgba(255,120,20,${.12+.35*f})`);g.addColorStop(1,"rgba(255,80,0,0)");
+      ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+    // tutun
+    const smRate=.7+.3*(1-f);
+    T.forEach(p=>{if(Math.random()<smRate)smoke.push({x:p.x+(Math.random()-.5)*W*.01,y:p.y-H*.01,vx:0,vy:-H*(.0018+Math.random()*.0012),
+      life:0,max:150+Math.random()*80,s:W*.008,ph:Math.random()*6.28})});
+    ctx.globalCompositeOperation="source-over";
+    smoke=smoke.filter(q=>{q.life++;if(q.life>q.max)return false;
+      q.x+=Math.sin(q.ph+q.life*.045)*W*.0016+W*.0003;q.y+=q.vy;q.s+=W*.00045;
+      const a=Math.sin(Math.PI*q.life/q.max)*.075;ctx.globalAlpha=a;ctx.drawImage(SM,q.x-q.s,q.y-q.s,q.s*2,q.s*2);return true});
+    // tagliklar (kul idish)
+    ctx.globalAlpha=1;
+    const bowl=ctx.createLinearGradient(W*.3,0,W*.7,0);bowl.addColorStop(0,"#5a4216");bowl.addColorStop(.5,"#c9a34e");bowl.addColorStop(1,"#5a4216");
+    ctx.fillStyle=bowl;ctx.beginPath();ctx.ellipse(W*.5,H*.8,W*.16,H*.028,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.moveTo(W*.34,H*.8);ctx.quadraticCurveTo(W*.36,H*.9,W*.5,H*.9);ctx.quadraticCurveTo(W*.64,H*.9,W*.66,H*.8);ctx.fill();
+    ctx.fillStyle="#2a2015";ctx.beginPath();ctx.ellipse(W*.5,H*.8,W*.13,H*.018,0,0,Math.PI*2);ctx.fill();
+    // cho'plar
+    T.forEach(p=>{ctx.lineCap="round";
+      ctx.strokeStyle="#7a5230";ctx.lineWidth=W*.009;ctx.beginPath();ctx.moveTo(p.bx,p.by);ctx.lineTo(p.x+(p.bx-p.x)*.35,p.y+(p.by-p.y)*.35);ctx.stroke();
+      ctx.strokeStyle="#4a2a1a";ctx.lineWidth=W*.014;ctx.beginPath();ctx.moveTo(p.x+(p.bx-p.x)*.4,p.y+(p.by-p.y)*.4);ctx.lineTo(p.x,p.y);ctx.stroke();
+      ctx.strokeStyle="#8d8378";ctx.lineWidth=W*.014;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+(p.bx-p.x)*.04,p.y+(p.by-p.y)*.04);ctx.stroke()});
+    // olov
+    ctx.globalCompositeOperation="lighter";
+    const g=Math.pow(f,1.5); o.big+=((o.level>=.999?1:0)-o.big)*.03; const B=1+o.big*.9;
+    T.forEach(p=>{const fl=1+.25*Math.sin(t*.2+p.x);
+      const e=W*(.02+.025*g)*fl;ctx.globalAlpha=.8;ctx.drawImage(SP[2],p.x-e,p.y-e,e*2,e*2);
+      const e2=W*.007;ctx.drawImage(SP[0],p.x-e2,p.y-e2,e2*2,e2*2);
+      if(f>.02){const n=1+g*5;for(let i=0;i<n;i++){if(i+1>n&&Math.random()>n-i)break;
+        const sp=W*(.004+g*.05);
+        parts.push({x:p.x+(Math.random()-.5)*sp,ox:p.x,y:p.y,vx:0,vy:-H*(.003+g*.009+Math.random()*.003)*(1+o.big*.3),
+          life:0,max:18+g*34+Math.random()*16,s:W*(.012+g*.05)*B*(.7+Math.random()*.6),ph:Math.random()*6.28})}}});
+    if(o.big>.05){const m=Math.round(7*o.big);for(let i=0;i<m;i++){const x=W*(.3+Math.random()*.4);
+      parts.push({x,ox:W*(.42+Math.random()*.16),y:H*(.6+Math.random()*.12),vx:0,vy:-H*(.007+Math.random()*.008),life:0,max:36+Math.random()*30,
+        s:W*(.05+Math.random()*.06),ph:Math.random()*6.28,c:2,a:.55})}}
+    parts=parts.filter(q=>{q.life++;if(q.life>q.max)return false;const k=q.life/q.max;
+      q.x+=(q.ox-q.x)*.03+Math.sin(q.ph+q.life*.25)*W*.0012;q.y+=q.vy;q.vy*=.993;
+      const sz=q.s*(1-k*.75);const idx=Math.min(4,Math.floor(k*4.2)+(q.c||(g<.5?1:0))+(o.big>.5&&!q.c&&k<.2?1:0));
+      ctx.globalAlpha=(1-k)*(.22+.12*g)*(q.a||1)/(1+o.big*.4);ctx.drawImage(SP[idx],q.x-sz,q.y-sz,sz*2,sz*2);return true});
+    if(parts.length>900)parts.splice(0,parts.length-900);
+    ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+    raf=requestAnimationFrame(step);
+  }
+  o.start=(c,r)=>{cv=c;ring=r;ctx=c.getContext("2d");size();parts=[];smoke=[];
+    if(!raf)raf=requestAnimationFrame(step)};
+  o.burst=()=>{if(!W)return;tips().forEach(p=>{for(let i=0;i<4;i++)parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*W*.006,vy:-H*(.004+Math.random()*.008),
+    life:0,max:14+Math.random()*10,s:W*.012})})};
+  o.resize=()=>{if(cv&&cv.isConnected)size()};
+  window.addEventListener("resize",o.resize);
+  return o;
+})();
+function finished(){
+  if(cur.id==="noriya"){S.noriya.cycles++;save();bigSignal();
+    modal("Tugadi!","Solatun Noriya salovati "+NORIYA.target+" marta o'qildi. Alloh qabul qilsin!");return}
+  doneSignal();
+  if(cur.id==="fatiha"){const k=key();if(!S.fatiha.done.includes(k))S.fatiha.done.push(k);save();
+    const n=S.fatiha.done.length;
+    if(n>=FATIHA_DAYS){bigSignal();modal("Tugadi!","Fotiha surasi "+FATIHA_DAYS+" kun davomida o'qib tugatildi. Alloh qabul qilsin!")}
+    else modal("Bugungi Fotiha bajarildi","Kun "+n+" / "+FATIHA_DAYS+". Qolgan kunlar: "+(FATIHA_DAYS-n));
+    renderCounter();return}
+  modal("Bajarildi",cur.name+" — "+cur.target+" marta. Alloh qabul qilsin!");
+}
+function render(){
+  page.classList.remove("dark");
+  document.querySelector(".book").classList.toggle("todayv",view==="today");
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+  page.scrollTop=0;
+  if(view==="today")renderToday();else if(view==="noriya")renderNoriya();else if(view==="history")renderHistory();
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+// Android back button
+try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
+  if(A)A.addListener("backButton",()=>{if(document.getElementById("modal").style.display==="flex"){document.getElementById("modal").style.display="none"}
+    else if(view==="counter"){view=cur.id==="noriya"?"noriya":"today";render()}else if(view!=="today"){view="today";render()}else A.exitApp()})}catch(e){}
+// keep screen on while counting (if plugin present)
+try{const K=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.KeepAwake;K&&K.keepAwake()}catch(e){}
+// new day check
+let lastDay=key();setInterval(()=>{if(key()!==lastDay){lastDay=key();if(view==="today")render()}},30000);
+render();
+</script>
+</body>
+</html>
